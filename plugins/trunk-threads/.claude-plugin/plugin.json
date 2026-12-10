@@ -1,0 +1,8 @@
+{
+  "name": "trunk-threads",
+  "version": "0.1.0",
+  "description": "Trunk-and-thread workflow: /thread, /return, /trunk, /threads and /trunk-init, with TRUNK.md as the project's main thread.",
+  "author": {
+    "name": "kentosi"
+  }
+}

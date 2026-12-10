@@ -1,0 +1,14 @@
+{
+  "name": "kentosi",
+  "description": "Personal Claude Code plugins by kentosi.",
+  "owner": {
+    "name": "kentosi"
+  },
+  "plugins": [
+    {
+      "name": "trunk-threads",
+      "source": "./plugins/trunk-threads",
+      "description": "Keep a project's main conversation in TRUNK.md and side discussions in threads/."
+    }
+  ]
+}
