@@ -1,6 +1,8 @@
 ---
+name: thread
 description: Start a side thread without losing the main thread
 argument-hint: <topic>
+disable-model-invocation: true
 ---
 
 The user wants to step off the main thread to discuss: **$ARGUMENTS**

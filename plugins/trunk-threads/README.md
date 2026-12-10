@@ -27,10 +27,10 @@ Then run `/trunk-init` in that project.
 | `/trunk` | Shows where the main thread stands. Changes nothing. |
 | `/threads [--all]` | Lists open and parked threads; `--all` includes closed ones. Changes nothing. |
 
-Plugin commands are registered under the plugin's name: the full form is
-`/trunk-threads:thread`, `/trunk-threads:trunk` and so on. In an interactive
-session, typing `/thread` or `/trunk` autocompletes to it; in headless runs
-(`claude -p`) use the full form.
+These are skills that only you can start (Claude won't run them on its own),
+so the short names work: `/trunk`, `/thread` and so on. The full form,
+`/trunk-threads:trunk`, also works and is needed only if another command
+already uses the short name.
 
 ## Also included
 

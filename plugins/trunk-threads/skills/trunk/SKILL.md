@@ -1,5 +1,7 @@
 ---
+name: trunk
 description: Show where the main thread stands
+disable-model-invocation: true
 ---
 
 Read `TRUNK.md` and reply with a compact status:

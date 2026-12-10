@@ -1,6 +1,8 @@
 ---
+name: return
 description: Close the current side thread and return to the main thread
 argument-hint: [optional final conclusion]
+disable-model-invocation: true
 ---
 
 The user is finished with the current side thread. Extra input: $ARGUMENTS

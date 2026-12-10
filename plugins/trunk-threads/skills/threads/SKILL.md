@@ -1,6 +1,8 @@
 ---
+name: threads
 description: List open and parked side threads (--all to include closed)
 argument-hint: "[--all]"
+disable-model-invocation: true
 ---
 
 List side threads. Do not change any files. Arguments: $ARGUMENTS

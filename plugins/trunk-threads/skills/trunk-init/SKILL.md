@@ -1,6 +1,8 @@
 ---
+name: trunk-init
 description: Set up the trunk-and-thread workflow (TRUNK.md and threads/) in this project
 argument-hint: [optional one-line project description]
+disable-model-invocation: true
 ---
 
 Set up the trunk-and-thread workflow in this project. Extra input: $ARGUMENTS
