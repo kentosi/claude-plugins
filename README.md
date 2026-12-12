@@ -4,7 +4,7 @@ Claude Code plugins, published as the `kentosi` marketplace.
 
 | Plugin | What it does |
 |---|---|
-| [`trunk-threads`](plugins/trunk-threads) | Keeps a project's main conversation in `TRUNK.md` and side discussions in `threads/`, with `/thread`, `/return`, `/trunk`, `/threads` and `/trunk-init`. |
+| [`trunk-threads`](plugins/trunk-threads) | Keeps a project's main conversation in `TRUNK.md` and side discussions in `threads/`, with `/thread`, `/return`, `/trunk`, `/threads` and `/trunk-init`, plus `/trunk-view`, a web page of the trunk and its threads. |
 
 ## Install
 

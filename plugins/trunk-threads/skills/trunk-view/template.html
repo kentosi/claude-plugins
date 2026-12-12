@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en" data-theme="ledger">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · Trunk</title>
+<script>
+  try { var q = location.search.match(/[?&]theme=(\w+)/); var t = q ? q[1] : localStorage.getItem('trunk-view-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+/* Theme "ledger" (default): light and plain. */
+:root, [data-theme="ledger"] {
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --bg: #ffffff; --fg: #1b1d21; --muted: #5d636e; --line: #e3e4e8; --soft-line: #eceef1;
+  --link: #2457c5;
+  --trunk-bg: #f7f7f8; --trunk-fg: #1b1d21; --trunk-muted: #5d636e; --trunk-text: #3a3e45;
+  --trunk-card: #ffffff; --trunk-card-line: #e3e4e8; --trunk-line: #e3e4e8; --trunk-link: #2457c5;
+  --next: #b4530a; --ok-fg: #1f7a4d;
+  --list-bg: #ffffff; --list-line: #e3e4e8; --list-pad: 16px;
+  --row-radius: 8px; --row-divider: transparent; --row-hover: #f1f2f4;
+  --row-sel: #e9eefb; --row-bar: transparent; --row-pad: 12px 16px;
+  --closed: #1f7a4d; --closed-soft: #e4efe9; --closed-head: #1f7a4d;
+  --open: #c2570c; --open-head: #a4440a; --parked: #7b818c;
+  --concl-bg: #eef6f1; --concl-line: transparent; --concl-fg: #1f7a4d;
+  --badge-bg: #eef0f3; --badge-fg: #1b1d21;
+  --code-bg: rgba(0,0,0,.05);
+}
+/* Theme "warm": dark trunk, warm list, teal accents. */
+[data-theme="warm"] {
+  --bg: #ffffff; --fg: #1f1d1a; --muted: #6b665e; --line: #e6e4e0; --soft-line: #eeebe6;
+  --link: #0f6b63;
+  --trunk-bg: #22201d; --trunk-fg: #ebe8e2; --trunk-muted: #a7a094; --trunk-text: #c9c3b8;
+  --trunk-card: #2f2c28; --trunk-card-line: #423e38; --trunk-line: #3a3631; --trunk-link: #5ec4b6;
+  --next: #5ec4b6; --ok-fg: #5ec4b6;
+  --list-bg: #faf9f7; --list-line: #e6e4e0; --list-pad: 0px;
+  --row-radius: 0; --row-divider: #e6e4e0; --row-hover: #f0ede8;
+  --row-sel: #ffffff; --row-bar: #0f6b63; --row-pad: 12px 20px;
+  --closed: #0f6b63; --closed-soft: #e3f1ee; --closed-head: #0f6b63;
+  --open: #c2570c; --open-head: #a4440a; --parked: #857e72;
+  --concl-bg: #eef8f6; --concl-line: #bfe1dc; --concl-fg: #0f6b63;
+  --badge-bg: #efece6; --badge-fg: #1f1d1a;
+  --code-bg: rgba(0,0,0,.06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.5 var(--font); color: var(--fg); background: var(--bg); }
+a { color: var(--link); }
+code { font: .92em var(--mono); background: var(--code-bg); padding: 1px 4px; border-radius: 4px; }
+.app { display: flex; height: 100vh; }
+.col { overflow-y: auto; }
+.lbl { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.prose p { margin: 0 0 8px; } .prose p:last-child { margin-bottom: 0; }
+.prose ul, .prose ol { margin: 0 0 8px; padding-left: 18px; } .prose li { margin-bottom: 4px; }
+.prose ul ul, .prose ol ul { margin: 4px 0 0; }
+.prose h4 { margin: 14px 0 4px; font-size: 13px; }
+.prose del { opacity: .65; }
+.table { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+pre { background: var(--code-bg); padding: 10px; border-radius: 6px; overflow-x: auto; }
+pre code { background: none; padding: 0; }
+
+/* Column 1: trunk */
+.trunk { width: 420px; flex: none; padding: 36px; background: var(--trunk-bg); color: var(--trunk-fg);
+  border-right: 1px solid var(--trunk-line); display: flex; flex-direction: column; gap: 24px; }
+.trunk .lbl { color: var(--trunk-muted); margin-bottom: 6px; }
+.trunk a { color: var(--trunk-link); }
+.trunk h1 { margin: 4px 0 2px; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+.trunk .blurb { color: var(--trunk-muted); }
+.trunk .prose { color: var(--trunk-text); }
+.trunk table th, .trunk table td { border-color: var(--trunk-line); }
+.now { background: var(--trunk-card); border: 1px solid var(--trunk-card-line); border-radius: 12px; padding: 16px 18px;
+  display: flex; flex-direction: column; gap: 12px; }
+.now > div + div { border-top: 1px solid var(--trunk-card-line); padding-top: 12px; }
+.now .next .lbl { color: var(--next); }
+.now ul { margin: 2px 0 0; padding-left: 18px; } .now li { margin-bottom: 4px; }
+.decisions-link { all: unset; cursor: pointer; color: var(--trunk-link); font-weight: 600; font-size: 13px; }
+.decisions-link:hover { text-decoration: underline; }
+.decisions-link:focus-visible { outline: 2px solid var(--trunk-link); outline-offset: 2px; }
+.trunk-more { display: flex; flex-direction: column; gap: 24px; }
+.trunk-more[hidden] { display: none; }
+.trunk .more-trunk { all: unset; cursor: pointer; align-self: flex-start; display: flex; align-items: center; min-height: 44px; margin: -12px 0;
+  font-size: 13px; font-weight: 600; color: var(--trunk-link); }
+.trunk .more-trunk:hover { text-decoration: underline; }
+.trunk .more-trunk:focus-visible { outline: 2px solid var(--trunk-link); outline-offset: 2px; border-radius: 4px; }
+.generated { margin-top: auto; font-size: 12px; color: var(--trunk-muted); }
+
+/* Column 2: thread list */
+.list { width: 400px; flex: none; padding: 32px var(--list-pad); background: var(--list-bg); border-right: 1px solid var(--list-line);
+  display: flex; flex-direction: column; gap: 22px; }
+.list h2 { margin: 0 16px -8px; font-size: 18px; font-weight: 700; }
+[data-theme="warm"] .list h2 { margin-left: 20px; }
+.group-head { padding: 0 16px 6px; }
+[data-theme="warm"] .group-head { padding: 0 20px 8px; border-bottom: 1px solid var(--row-divider); }
+.group-head.active { color: var(--open-head); } .group-head.closed { color: var(--closed-head); }
+.row { display: flex; gap: 12px; padding: var(--row-pad); border-radius: var(--row-radius); text-decoration: none; color: inherit;
+  border-bottom: 1px solid var(--row-divider); }
+.row:hover { background: var(--row-hover); }
+.row[aria-current="true"] { background: var(--row-sel); box-shadow: inset 3px 0 0 var(--row-bar); }
+.row:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+.row .icon { flex: none; width: 20px; height: 20px; margin-top: 1px; }
+.row .txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.row .top { display: flex; gap: 8px; align-items: baseline; }
+.row .title { font-weight: 500; }
+.row.is-open .title, .row.is-parked .title { font-weight: 700; }
+.row .tag { margin-left: auto; font-size: 12px; color: var(--muted); text-transform: capitalize; flex: none; }
+.row .sum { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.empty { padding: 0 16px; color: var(--muted); }
+.more { all: unset; cursor: pointer; margin: 6px 16px 0; font-size: 13px; font-weight: 600; color: var(--link); }
+[data-theme="warm"] .more { margin: 10px 20px 0; }
+.more:hover { text-decoration: underline; }
+.more:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+/* Column 3: detail */
+.detail { flex: 1; min-width: 0; position: relative; }
+.detail-inner { padding: 40px 48px 64px; display: flex; flex-direction: column; gap: 24px; max-width: 860px; }
+.meta { padding-right: 150px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; color: var(--muted); }
+.badge { font-weight: 600; text-transform: capitalize; padding: 2px 10px; border-radius: 99px; background: var(--badge-bg); color: var(--badge-fg); }
+.badge.open { background: #fbe9dc; color: #8a3a08; } .badge.closed { background: var(--closed-soft); color: var(--closed); }
+.detail h2 { margin: 10px 0 4px; font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+.from { color: var(--muted); }
+.dates { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.question { font-size: 17px; }
+.concl { background: var(--concl-bg); border: 1px solid var(--concl-line); border-radius: 12px; padding: 16px 20px; }
+.concl .lbl { color: var(--concl-fg); margin-bottom: 4px; }
+.concl .prose { font-size: 15px; }
+.section .lbl { margin-bottom: 6px; }
+details.section > summary { cursor: pointer; list-style: none; display: flex; gap: 6px; align-items: center; }
+details.section > summary::-webkit-details-marker { display: none; }
+details.section > summary::before { content: '▸'; color: var(--muted); font-size: 11px; }
+details.section[open] > summary::before { content: '▾'; }
+details.section > summary + * { margin-top: 6px; }
+.dec { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--soft-line); }
+.dec .dot { color: var(--closed); flex: none; }
+.dec .src { margin-left: auto; flex: none; font-size: 12px; color: var(--muted); padding-left: 12px; }
+.warn { font-size: 13px; color: #8a3a08; background: #fbe9dc; border-radius: 8px; padding: 8px 12px; }
+.theme-switch { position: absolute; top: 16px; right: 20px; display: flex; gap: 2px; padding: 2px; background: var(--badge-bg); border-radius: 8px; }
+.theme-switch button { all: unset; cursor: pointer; font-size: 12px; font-weight: 500; padding: 4px 10px; border-radius: 6px; color: var(--muted); }
+.theme-switch button[aria-pressed="true"] { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.theme-switch button:focus-visible { outline: 2px solid var(--link); }
+
+@media (max-width: 1100px) {
+  .app { display: block; height: auto; }
+  .col { overflow: visible; }
+  .trunk, .list { width: auto; border-right: 0; }
+  .detail-inner { padding: 56px 24px 48px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="col trunk" id="trunk" aria-label="Trunk"></aside>
+  <nav class="col list" id="list" aria-label="Threads"></nav>
+  <main class="col detail" id="detail">
+    <div class="theme-switch" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="ledger">Ledger</button>
+      <button type="button" data-set-theme="warm">Warm</button>
+    </div>
+    <div class="detail-inner" id="detail-inner"></div>
+  </main>
+</div>
+<script type="application/json" id="data">/*__DATA__*/{}</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var threads = D.threads;
+  var bySlug = {};
+  threads.forEach(function (t) { bySlug[t.slug] = t; });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var ICONS = {
+    closed: '<svg class="icon" viewBox="0 0 20 20" role="img" aria-label="Closed"><circle cx="10" cy="10" r="9" fill="var(--closed-soft)"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="var(--closed)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    open: '<svg class="icon" viewBox="0 0 20 20" role="img" aria-label="Open"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--open)" stroke-width="2"/><circle cx="10" cy="10" r="3.5" fill="var(--open)"/></svg>',
+    parked: '<svg class="icon" viewBox="0 0 20 20" role="img" aria-label="Parked"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--parked)" stroke-width="2" stroke-dasharray="3 2.5"/><path d="M8 7v6M12 7v6" stroke="var(--parked)" stroke-width="2" stroke-linecap="round"/></svg>'
+  };
+
+  // ---------------------------------------------------------------- column 1
+  var showTrunkMore = false;
+  try { showTrunkMore = localStorage.getItem('trunk-view-more') === '1'; } catch (e) {}
+  function renderTrunk() {
+    var T = D.trunk, h = [];
+    h.push('<div><p class="lbl">Trunk</p><h1>' + esc(T.name) + '</h1>' +
+      (T.blurb ? '<div class="blurb">' + T.blurb + '</div>' : '') + '</div>');
+    if (T.now.length) {
+      h.push('<div class="now">');
+      T.now.forEach(function (n) {
+        var isNext = /^next/i.test(n.label);
+        var label = isNext ? 'Next steps' : (/^focus/i.test(n.label) ? 'Where we are now' : n.label);
+        h.push('<div class="' + (isNext ? 'next' : '') + '"><p class="lbl">' + esc(label) + '</p>' +
+          (n.html ? '<div>' + n.html + '</div>' : '') +
+          (n.items.length ? '<ul>' + n.items.map(function (i) { return '<li>' + i + '</li>'; }).join('') + '</ul>' : '') +
+          '</div>');
+      });
+      h.push('</div>');
+    }
+    // Everything after "Where we are now" stays folded until asked for, so the column fits without scrolling.
+    h.push('<div class="trunk-more" id="trunk-more"' + (showTrunkMore ? '' : ' hidden') + '>');
+    T.sections.forEach(function (s) {
+      if (!s.html) return;
+      h.push('<section><p class="lbl">' + esc(s.title) + '</p><div class="prose">' + s.html + '</div></section>');
+    });
+    var live = D.decisions.filter(function (d) { return !d.superseded; }).length;
+    h.push('<div><button class="decisions-link" type="button" data-go="decisions">All ' + live + ' decisions →</button></div>');
+    h.push('</div>');
+    h.push('<button class="more-trunk" type="button" data-toggle-trunk aria-controls="trunk-more" aria-expanded="' + showTrunkMore + '">' +
+      (showTrunkMore ? 'Show less' : 'Show more') + '</button>');
+    h.push('<div class="generated">Generated ' + esc(D.generated) + ' from TRUNK.md and threads/. Refresh to update.</div>');
+    document.getElementById('trunk').innerHTML = h.join('');
+  }
+
+  // ---------------------------------------------------------------- column 2
+  function row(t, sel) {
+    return '<a class="row is-' + t.status + '" href="#t=' + encodeURIComponent(t.slug) + '"' +
+      (sel === t.slug ? ' aria-current="true"' : '') + '>' + ICONS[t.status] +
+      '<span class="txt"><span class="top"><span class="title">' + esc(t.title) + '</span>' +
+      (t.status !== 'closed' ? '<span class="tag">' + esc(t.status) + '</span>' : '') + '</span>' +
+      (t.summary ? '<span class="sum">' + esc(t.summary) + '</span>' : '') + '</span></a>';
+  }
+  var CLOSED_LIMIT = 3;
+  var showAllClosed = false;
+  // The latest closed threads; a selected older one is added at the end so it stays visible.
+  function shownClosed(closed, sel) {
+    if (showAllClosed) return closed;
+    var shown = closed.slice(0, CLOSED_LIMIT);
+    var picked = closed.filter(function (t) { return t.slug === sel; })[0];
+    if (picked && shown.indexOf(picked) < 0) shown.push(picked);
+    return shown;
+  }
+  function byUpdated(a, b) { return (b.updated || '').localeCompare(a.updated || '') || b.pos - a.pos; }
+  function renderList(sel) {
+    var active = threads.filter(function (t) { return t.status !== 'closed'; })
+      .sort(function (a, b) { return (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || byUpdated(a, b); });
+    var closed = threads.filter(function (t) { return t.status === 'closed'; }).sort(byUpdated);
+    var h = ['<h2>Threads</h2>'];
+    h.push('<div><p class="lbl group-head active">Active · ' + active.length + '</p>' +
+      (active.length ? active.map(function (t) { return row(t, sel); }).join('') : '<p class="empty">No open or parked threads.</p>') + '</div>');
+    h.push('<div><p class="lbl group-head closed">Closed · ' + closed.length + '</p>' +
+      (closed.length ? shownClosed(closed, sel).map(function (t) { return row(t, sel); }).join('') : '<p class="empty">None yet.</p>') +
+      (closed.length > CLOSED_LIMIT
+        ? '<button class="more" type="button" data-toggle-closed>' +
+          (showAllClosed ? 'Show only the latest ' + CLOSED_LIMIT : 'Show all ' + closed.length + ' closed') + '</button>'
+        : '') + '</div>');
+    document.getElementById('list').innerHTML = h.join('');
+  }
+
+  // ---------------------------------------------------------------- column 3
+  function renderThread(t) {
+    var h = [];
+    var dates = [];
+    if (t.opened) dates.push('Opened ' + t.opened);
+    if (t.updated && t.updated !== t.opened) dates.push('updated ' + t.updated);
+    h.push('<div><div class="meta"><span class="badge ' + t.status + '">' + esc(t.status) + '</span>' +
+      '<span>threads/' + esc(t.slug) + '.md</span></div>' +
+      '<h2>' + esc(t.title) + '</h2>' + (t.from ? '<div class="from">Opened from: ' + t.from + '</div>' : '') +
+      (dates.length ? '<div class="dates">' + esc(dates.join(' · ')) + '</div>' : '') + '</div>');
+    if (t.missing) h.push('<div class="warn">TRUNK.md lists this thread, but its file is missing.</div>');
+    if (t.unindexed) h.push('<div class="warn">This thread file has no line in TRUNK.md’s Threads section.</div>');
+    if (t.mismatch) h.push('<div class="warn">The thread file says “' + esc(t.status) + '”, but TRUNK.md says “' + esc(t.indexStatus) + '”.</div>');
+    if (t.question) h.push('<section><p class="lbl">Question</p><div class="prose question">' + t.question + '</div></section>');
+    if (t.conclusion) h.push('<section class="concl"><p class="lbl">Conclusion</p><div class="prose">' + t.conclusion + '</div></section>');
+    t.sections.forEach(function (s) {
+      var long = s.html.length > 1400;
+      var collapse = t.status === 'closed' && /notes/i.test(s.title) && long;
+      var title = (t.status !== 'closed' && /^notes$/i.test(s.title)) ? 'Notes so far' : s.title;
+      if (collapse) {
+        h.push('<details class="section"><summary class="lbl">' + esc(title) + '</summary><div class="prose">' + s.html + '</div></details>');
+      } else {
+        h.push('<section class="section"><p class="lbl">' + esc(title) + '</p><div class="prose">' + s.html + '</div></section>');
+      }
+    });
+    h.push('<section><p class="lbl">Decisions added to the trunk</p>' +
+      (t.decisions.length
+        ? t.decisions.map(function (d) { return '<div class="dec"><span class="dot">●</span><span>' + d + '</span></div>'; }).join('')
+        : '<p style="margin:4px 0 0;color:var(--muted)">' + (t.status === 'closed' ? 'None recorded.' : 'None yet. They land here when the thread is closed with /return.') + '</p>') +
+      '</section>');
+    return h.join('');
+  }
+  function renderDecisions() {
+    var h = ['<div><div class="meta"><span class="badge">Trunk</span><span>TRUNK.md</span></div><h2>Decisions</h2>' +
+      '<div class="from">Every decision recorded on the trunk, oldest first.</div></div><section>'];
+    if (!D.decisions.length) h.push('<p style="color:var(--muted)">No decisions yet.</p>');
+    D.decisions.forEach(function (d) {
+      var src = d.thread && bySlug[d.thread]
+        ? '<a href="#t=' + encodeURIComponent(d.thread) + '">' + esc(bySlug[d.thread].title) + '</a>' : 'main thread';
+      h.push('<div class="dec"><span class="dot">●</span><span class="prose">' + d.html + '</span><span class="src">' + src + '</span></div>');
+    });
+    h.push('</section>');
+    return h.join('');
+  }
+
+  // ---------------------------------------------------------------- routing
+  function current() {
+    var m = location.hash.match(/^#t=(.+)$/);
+    if (m && bySlug[decodeURIComponent(m[1])]) return decodeURIComponent(m[1]);
+    if (location.hash === '#decisions') return 'decisions';
+    var first = threads.filter(function (t) { return t.status === 'open'; })[0] ||
+      threads.filter(function (t) { return t.status === 'parked'; })[0];
+    return first ? first.slug : 'decisions';
+  }
+  function render() {
+    var sel = current();
+    renderList(sel);
+    document.getElementById('detail-inner').innerHTML = sel === 'decisions' ? renderDecisions() : renderThread(bySlug[sel]);
+    document.getElementById('detail').scrollTop = 0;
+    var cur = document.querySelector('.row[aria-current="true"]');
+    if (cur && cur.scrollIntoViewIfNeeded) cur.scrollIntoViewIfNeeded(false);
+  }
+  function setTheme(name) {
+    document.documentElement.dataset.theme = name;
+    try { localStorage.setItem('trunk-view-theme', name); } catch (e) {}
+    document.querySelectorAll('[data-set-theme]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.setTheme === name));
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-set-theme]');
+    if (b) setTheme(b.dataset.setTheme);
+    var g = e.target.closest('[data-go="decisions"]');
+    if (g) location.hash = 'decisions';
+    if (e.target.closest('[data-toggle-trunk]')) {
+      showTrunkMore = !showTrunkMore;
+      try { localStorage.setItem('trunk-view-more', showTrunkMore ? '1' : '0'); } catch (e2) {}
+      renderTrunk();
+      document.querySelector('[data-toggle-trunk]').focus();
+    }
+    if (e.target.closest('[data-toggle-closed]')) { showAllClosed = !showAllClosed; renderList(current()); }
+  });
+  window.addEventListener('hashchange', render);
+  setTheme(document.documentElement.dataset.theme || 'ledger');
+  renderTrunk();
+  render();
+})();
+</script>
+</body>
+</html>
