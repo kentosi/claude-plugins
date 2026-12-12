@@ -18,6 +18,8 @@ bury it. ("Branch" is reserved for git branches.)
   **`/trunk`** shows where the main thread stands. **`/threads`** lists open
   and parked side threads (`--all` includes closed ones).
 - **`/trunk-init`** sets the workflow up in a project that doesn't have it yet.
+- **`/trunk-view`** builds a web page of the trunk and threads (`.trunk/index.html`).
+  A hook keeps it up to date, so never edit that file by hand.
 
 ## Rules for Claude
 

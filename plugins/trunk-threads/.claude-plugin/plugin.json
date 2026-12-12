@@ -1,7 +1,7 @@
 {
   "name": "trunk-threads",
-  "version": "0.2.0",
-  "description": "Trunk-and-thread workflow: /thread, /return, /trunk, /threads and /trunk-init, with TRUNK.md as the project's main thread.",
+  "version": "0.3.0",
+  "description": "Trunk-and-thread workflow: /thread, /return, /trunk, /threads, /trunk-init and /trunk-view (a web page of the trunk and threads), with TRUNK.md as the project's main thread.",
   "author": {
     "name": "kentosi"
   }
